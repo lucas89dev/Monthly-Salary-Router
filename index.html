@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Salary Router</title>
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --surface: #111317;
+      --surface-2: #161920;
+      --surface-3: #1c2029;
+      --border: #232732;
+      --border-strong: #323847;
+      --text: #edf0f5;
+      --text-2: #9aa3b2;
+      --text-3: #636c7c;
+      --green: #38b87c;
+      --green-bg: rgba(56, 184, 124, 0.09);
+      --green-bd: rgba(56, 184, 124, 0.28);
+      --amber: #e5a93b;
+      --amber-bg: rgba(229, 169, 59, 0.09);
+      --amber-bd: rgba(229, 169, 59, 0.28);
+      --red: #e05d5d;
+      --red-bg: rgba(224, 93, 93, 0.09);
+      --red-bd: rgba(224, 93, 93, 0.30);
+      --hdfc: #8ab4f8;
+      --slice: #5cd6a9;
+      --sbi: #f2be5c;
+      --mono: "JetBrains Mono", "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --radius: 6px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .cycle-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cycle-tag.action {
+      color: var(--amber);
+      border-color: var(--amber-bd);
+      background: var(--amber-bg);
+    }
+
+    .cycle-tag.ok {
+      color: var(--green);
+      border-color: var(--green-bd);
+      background: var(--green-bg);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-bar {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .date-bar .date-label {
+      padding: 0 8px 0 10px;
+      font-size: 11px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-right: 1px solid var(--border);
+      line-height: 32px;
+      user-select: none;
+    }
+
+    .date-bar button.step-btn {
+      background: transparent;
+      border: 0;
+      padding: 0 9px;
+      height: 32px;
+      color: var(--text-2);
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .date-bar button.step-btn:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .date-bar input[type="date"] {
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 0 8px;
+      height: 32px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+      color-scheme: dark;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: #464e62;
+    }
+
+    .btn-ghost {
+      border-color: var(--border);
+      color: var(--text-2);
+      height: 32px;
+      font-size: 12px;
+      padding: 0 10px;
+    }
+
+    .btn-sm {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11px;
+    }
+
+    .btn-primary {
+      background: #e8ecf2;
+      color: #0b0c0e;
+      border-color: #e8ecf2;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .btn-danger {
+      border-color: var(--red-bd);
+      color: var(--red);
+      background: transparent;
+    }
+
+    .btn-danger:hover {
+      background: var(--red-bg);
+    }
+
+    /* Primary Inputs Strip */
+    .inputs-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-head label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+
+    .field-head .hint-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .money-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.12s;
+    }
+
+    .money-wrap:focus-within {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    .money-wrap .rs {
+      padding: 0 8px 0 11px;
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--text-3);
+      user-select: none;
+    }
+
+    .money-wrap input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: none;
+      padding: 9px 11px 9px 0;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .money-wrap input::placeholder {
+      color: var(--text-3);
+      font-weight: 400;
+    }
+
+    .field-sub {
+      font-size: 12px;
+      color: var(--text-2);
+      min-height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field-sub.ok { color: var(--green); }
+    .field-sub.warn { color: var(--amber); }
+    .field-sub.bad { color: var(--red); }
+
+    .inline-link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--hdfc);
+      font-size: 11px;
+      font-family: var(--mono);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .multi-cc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .multi-cc-row {
+      display: grid;
+      grid-template-columns: minmax(70px, 1fr) 125px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .multi-cc-row .cc-name {
+      font-size: 12px;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .multi-cc-row .money-wrap input {
+      padding: 6px 8px 6px 0;
+      font-size: 14px;
+    }
+
+    /* Status / Today Guidance Bar */
+    .guidance {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guidance.state-action { border-left-color: var(--amber); }
+    .guidance.state-ok { border-left-color: var(--green); }
+    .guidance.state-alert { border-left-color: var(--red); }
+
+    .guidance-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .guidance-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .guidance-desc {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    .guidance-kpis {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .mini-kpi {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .mini-kpi .k {
+      font-size: 11px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mini-kpi .v {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .milestones {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ms {
+      padding: 7px 9px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ms.past {
+      opacity: 0.58;
+    }
+
+    .ms.today {
+      border-color: var(--amber-bd);
+      background: var(--amber-bg);
+    }
+
+    .ms.next {
+      border-color: var(--border-strong);
+    }
+
+    .ms-date {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-2);
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .ms-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 0 10px;
+    }
+
+    .sec-head h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-2);
+    }
+
+    .sec-head .sec-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    /* Account Cards on 1st */
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .acct-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .acct-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .acct-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.hdfc { background: var(--hdfc); }
+    .dot.slice { background: var(--slice); }
+    .dot.sbi { background: var(--sbi); }
+    .dot.bonus { background: var(--green); }
+
+    .acct-role {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .acct-total {
+      text-align: right;
+    }
+
+    .acct-total .amt {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .acct-total .sub-amt {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 3px;
+    }
+
+    .line-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .line-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .line-row .lbl {
+      color: var(--text-2);
+    }
+
+    .line-row .lbl small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .line-row .val {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .line-row.divider {
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .line-row.warn .val, .line-row.warn .lbl { color: var(--amber); }
+    .line-row.bad .val, .line-row.bad .lbl { color: var(--red); }
+    .line-row.ok .val { color: var(--green); }
+
+    .acct-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+
+    /* Callout Banners (Low salary / Bonus / Alert) */
+    .callout {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .callout.amber {
+      border-color: var(--amber-bd);
+      background: var(--amber-bg);
+    }
+
+    .callout.red {
+      border-color: var(--red-bd);
+      background: var(--red-bg);
+    }
+
+    .callout.green {
+      border-color: var(--green-bd);
+      background: var(--green-bg);
+    }
+
+    .callout-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .bonus-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .bonus-item {
+      background: rgba(11, 12, 14, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bonus-item .b-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .bonus-item .b-route {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-top: 2px;
+    }
+
+    .bonus-item .b-val {
+      text-align: right;
+    }
+
+    .bonus-item .b-amt {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    .bonus-item .b-pct {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    /* Bottom Ledger: Checklist & HDFC Reconciliation */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .panel-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sync-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-2);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sync-toggle input {
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .check-item {
+      display: grid;
+      grid-template-columns: 18px 54px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .check-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .check-item.done {
+      opacity: 0.55;
+    }
+
+    .check-item.done .c-title {
+      text-decoration: line-through;
+    }
+
+    .check-item.due-today {
+      border-color: var(--amber-bd);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .c-date {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .check-item.due-today .c-date {
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .c-title {
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .c-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--text-3);
+      text-decoration: none;
+    }
+
+    .c-amt {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .waterfall {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .wf-row .k { color: var(--text-2); }
+    .wf-row .v { font-family: var(--mono); font-weight: 500; }
+
+    .wf-total {
+      margin-top: 4px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .wf-total .v {
+      font-family: var(--mono);
+      font-size: 16px;
+    }
+
+    .wf-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    /* Hidden Drawer: Edit Other Variables */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 8, 0.72);
+      z-index: 90;
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(560px, 100vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border-strong);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .drawer-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .drawer-body {
+      padding: 16px 18px 28px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .var-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .var-section:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .var-section h3 {
+      margin: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-2);
+    }
+
+    .var-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .var-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .var-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .var-field label {
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .var-input, .var-select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 7px 9px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .var-input.mono-in {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .var-input:focus, .var-select:focus {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    .sum-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    .cc-cfg-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 74px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+    }
+
+    .drawer-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 860px) {
+      .inputs-grid,
+      .accounts-grid,
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .milestones {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .bonus-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .wrap {
+        padding: 14px 12px 44px;
+      }
+      .var-grid {
+        grid-template-columns: 1fr;
+      }
+      .check-item {
+        grid-template-columns: 18px 46px 1fr auto;
+        gap: 7px;
+      }
+      .mini-kpi {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Monthly Salary Router</h1>
+        <span id="cycleBadge" class="cycle-tag">Dec 2026 Cycle</span>
+      </div>
+      <div class="controls">
+        <div class="date-bar" title="Change today's date to inspect or simulate any day of the month">
+          <span class="date-label">Today</span>
+          <button type="button" class="step-btn" id="prevDayBtn" aria-label="Previous day">&minus;1d</button>
+          <input type="date" id="todayInput" aria-label="Today's date" />
+          <button type="button" class="step-btn" id="nextDayBtn" aria-label="Next day">+1d</button>
+        </div>
+        <button type="button" class="btn btn-ghost hidden" id="resetTodayBtn">Actual Today</button>
+        <button type="button" class="btn" id="openVarsBtn">Edit other variables</button>
+      </div>
+    </header>
+
+    <!-- Primary Inputs Only -->
+    <section class="inputs-panel" aria-label="Current Inputs">
+      <div class="inputs-grid">
+        <div class="field">
+          <div class="field-head">
+            <label for="hdfcPresentInput">HDFC Present Amount</label>
+            <span class="hint-tag">incl. ~500 extra</span>
+          </div>
+          <div class="money-wrap">
+            <span class="rs">&#8377;</span>
+            <input type="number" id="hdfcPresentInput" inputmode="decimal" min="0" step="1" placeholder="51500" />
+          </div>
+          <div id="hdfcPresentSub" class="field-sub"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="salaryCreditedInput">Salary Credited</label>
+            <span class="hint-tag" id="normalSalaryTag">Normal: &#8377;51,000</span>
+          </div>
+          <div class="money-wrap">
+            <span class="rs">&#8377;</span>
+            <input type="number" id="salaryCreditedInput" inputmode="decimal" min="0" step="1" placeholder="51000" />
+          </div>
+          <div id="salarySub" class="field-sub"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="ccSingleInput" id="ccFieldLabel">CC Bill Due</label>
+            <span class="hint-tag" id="ccBillingTag">Billed 25th</span>
+          </div>
+          <div id="ccInputsContainer">
+            <div class="money-wrap">
+              <span class="rs">&#8377;</span>
+              <input type="number" id="ccSingleInput" inputmode="decimal" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
+          <div id="ccSub" class="field-sub"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Date-Aware Guidance -->
+    <section id="guidanceBox" class="guidance" aria-live="polite">
+      <div class="guidance-top">
+        <div>
+          <h2 id="guidanceTitle" class="guidance-title"></h2>
+          <p id="guidanceDesc" class="guidance-desc"></p>
+        </div>
+        <div id="guidanceKpis" class="guidance-kpis"></div>
+      </div>
+      <div id="milestonesStrip" class="milestones"></div>
+    </section>
+
+    <!-- 1st of Month Routing -->
+    <div class="sec-head">
+      <h2 id="routingHeading">On 1st — Account Routing</h2>
+      <div class="sec-meta">
+        <span id="routingDateLabel" class="mono"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="copySplitBtn">Copy split</button>
+      </div>
+    </div>
+
+    <section class="accounts-grid" id="accountsGrid"></section>
+
+    <!-- Conditional Callouts: Low Salary Cut / Deficit / High Salary Bonus -->
+    <div id="varianceCallouts"></div>
+
+    <!-- Checklist & HDFC Reconciliation -->
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h3 id="checklistTitle">Cycle Execution Checklist</h3>
+          <div class="panel-head-actions">
+            <label class="sync-toggle" title="Automatically adjust HDFC Present Amount when checking or unchecking HDFC transfers and debits">
+              <input type="checkbox" id="syncHdfcToggle" />
+              <span>Sync HDFC balance</span>
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="resetChecksBtn">Sync to Today</button>
+          </div>
+        </div>
+        <div class="check-list" id="checklistContainer"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>HDFC Balance Check</h3>
+          <span class="mono" style="font-size:11px;color:var(--text-3);" id="reconcileBadge"></span>
+        </div>
+        <div class="waterfall" id="reconcileBox"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Hidden by default: Edit Other Variables Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="varsDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <h2 id="drawerTitle">Edit Other Variables</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="closeVarsBtn">Done</button>
+    </div>
+    <div class="drawer-body">
+      <!-- 1. Base Salary & Buckets -->
+      <div class="var-section">
+        <h3>Salary &amp; Monthly Allocations</h3>
+        <div class="var-grid">
+          <div class="var-field full">
+            <label for="cfgNormalSalary">Normal Salary Baseline (&#8377;)</label>
+            <input type="number" id="cfgNormalSalary" class="var-input mono-in" min="0" step="1" />
+          </div>
+          <div class="var-field">
+            <label for="cfgEduEmi">Edu EMI &rarr; keep in HDFC (&#8377;)</label>
+            <input type="number" id="cfgEduEmi" class="var-input mono-in" min="0" step="1" />
+          </div>
+          <div class="var-field">
+            <label for="cfgRent">Rent &rarr; keep in HDFC, Slice UPI (&#8377;)</label>
+            <input type="number" id="cfgRent" class="var-input mono-in" min="0" step="1" />
+          </div>
+          <div class="var-field">
+            <label for="cfgSip">SIP &rarr; keep in HDFC (&#8377;)</label>
+            <input type="number" id="cfgSip" class="var-input mono-in" min="0" step="1" />
+          </div>
+          <div class="var-field">
+            <label for="cfgSliceAtom">Slice Atom &rarr; via Slice savings (&#8377;)</label>
+            <input type="number" id="cfgSliceAtom" class="var-input mono-in" min="0" step="1" />
+          </div>
+          <div class="var-field full">
+            <label for="cfgDaily">Daily Base Budget &rarr; CC bill to SBI, rest to Slice (&#8377;)</label>
+            <input type="number" id="cfgDaily" class="var-input mono-in" min="0" step="1" />
+          </div>
+        </div>
+        <div class="sum-bar" id="bucketSumBar"></div>
+      </div>
+
+      <!-- 2. Bonus Split -->
+      <div class="var-section">
+        <h3>Bonus Split (When Salary &gt; Normal)</h3>
+        <div class="var-field">
+          <label for="cfgBonusPct1">Split Ratio: <span id="bonusSplitReadout" class="mono">50% / 50%</span></label>
+          <div class="range-row">
+            <input type="range" id="cfgBonusRange" min="0" max="100" step="1" />
+            <input type="number" id="cfgBonusPct1" class="var-input mono-in" min="0" max="100" step="1" />
+          </div>
+        </div>
+        <div class="var-grid">
+          <div class="var-field">
+            <label for="cfgBonusName1">Investment 1 Name</label>
+            <input type="text" id="cfgBonusName1" class="var-input" />
+          </div>
+          <div class="var-field">
+            <label for="cfgBonusRoute1">Investment 1 Route</label>
+            <select id="cfgBonusRoute1" class="var-select">
+              <option value="hdfc">Keep in HDFC</option>
+              <option value="slice">Transfer to Slice</option>
+              <option value="external">External transfer from HDFC</option>
+              <option value="sbi">Transfer to SBI</option>
+            </select>
+          </div>
+          <div class="var-field">
+            <label for="cfgBonusName2">Investment 2 Name</label>
+            <input type="text" id="cfgBonusName2" class="var-input" />
+          </div>
+          <div class="var-field">
+            <label for="cfgBonusRoute2">Investment 2 Route</label>
+            <select id="cfgBonusRoute2" class="var-select">
+              <option value="hdfc">Keep in HDFC</option>
+              <option value="slice">Transfer to Slice</option>
+              <option value="external">External transfer from HDFC</option>
+              <option value="sbi">Transfer to SBI</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Credit Cards -->
+      <div class="var-section">
+        <h3>Credit Cards (Paid via SBI Unipay)</h3>
+        <div id="ccConfigList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div>
+          <button type="button" class="btn btn-ghost btn-sm" id="addCardBtn">+ Add Credit Card</button>
+        </div>
+      </div>
+
+      <!-- 4. Dates & Working Day Rule -->
+      <div class="var-section">
+        <h3>Schedule Dates &amp; Working Days</h3>
+        <div class="var-grid">
+          <div class="var-field">
+            <label for="cfgSalaryRule">Salary Date Rule</label>
+            <select id="cfgSalaryRule" class="var-select">
+              <option value="last_working">Last working day of month</option>
+              <option value="fixed">Fixed day of month</option>
+            </select>
+          </div>
+          <div class="var-field" id="workingDayRuleWrap">
+            <label for="cfgWorkingRule">Working Days Definition</label>
+            <select id="cfgWorkingRule" class="var-select">
+              <option value="mon_fri">Mon &ndash; Fri (Weekdays)</option>
+              <option value="bank_in">Indian Bank Days (excl. Sun, 2nd &amp; 4th Sat)</option>
+            </select>
+          </div>
+          <div class="var-field hidden" id="fixedSalaryDayWrap">
+            <label for="cfgFixedSalaryDay">Salary Day of Month</label>
+            <input type="number" id="cfgFixedSalaryDay" class="var-input mono-in" min="1" max="31" />
+          </div>
+          <div class="var-field full" id="holidaysWrap">
+            <label for="cfgHolidays">Extra Non-Working Holidays (YYYY-MM-DD, comma-separated)</label>
+            <input type="text" id="cfgHolidays" class="var-input mono-in" placeholder="e.g. 2026-10-02, 2026-12-25" />
+          </div>
+          <div class="var-field">
+            <label for="cfgCcBillingDay">CC Billing Day</label>
+            <input type="number" id="cfgCcBillingDay" class="var-input mono-in" min="1" max="31" />
+          </div>
+          <div class="var-field">
+            <label for="cfgRoutingDay">Money Routing Day</label>
+            <input type="number" id="cfgRoutingDay" class="var-input mono-in" min="1" max="31" />
+          </div>
+          <div class="var-field">
+            <label for="cfgCcPayDay">CC Bill Payment Day</label>
+            <input type="number" id="cfgCcPayDay" class="var-input mono-in" min="1" max="31" />
+          </div>
+          <div class="var-field">
+            <label for="cfgRentDay">Rent Payment Day</label>
+            <input type="number" id="cfgRentDay" class="var-input mono-in" min="1" max="31" />
+          </div>
+          <div class="var-field">
+            <label for="cfgEduEmiDay">Edu EMI Auto-Debit Day</label>
+            <input type="number" id="cfgEduEmiDay" class="var-input mono-in" min="1" max="31" />
+          </div>
+          <div class="var-field">
+            <label for="cfgSipDay">SIP Auto-Debit Day</label>
+            <input type="number" id="cfgSipDay" class="var-input mono-in" min="1" max="31" />
+          </div>
+          <div class="var-field">
+            <label for="cfgAtomDay">Slice Atom Auto-Debit Day</label>
+            <input type="number" id="cfgAtomDay" class="var-input mono-in" min="1" max="31" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Backup / Reset -->
+      <div class="var-section">
+        <h3>Backup &amp; Reset</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost btn-sm" id="exportCfgBtn">Export JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="importCfgBtn">Import JSON</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+          <button type="button" class="btn btn-danger btn-sm" id="resetAllBtn">Reset All Defaults</button>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <span style="font-size:12px;color:var(--text-3);">Saved automatically in browser storage</span>
+      <button type="button" class="btn btn-primary btn-sm" id="doneVarsBtn">Done</button>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "monthly_salary_router_v1";
+
+      const DEFAULT_CONFIG = {
+        normalSalary: 51000,
+        eduEmi: 20000,
+        rent: 10000,
+        sip: 9000,
+        sliceAtom: 1000,
+        daily: 11000,
+        bonusPct1: 50,
+        bonusName1: "Investment 1 (Top-up SIP / MF)",
+        bonusRoute1: "hdfc",
+        bonusName2: "Investment 2 (Stocks / Atom)",
+        bonusRoute2: "slice",
+        cards: [{ id: "cc1", name: "Primary CC", bill: 0 }],
+        ccBillingDay: 25,
+        salaryRule: "last_working",
+        workingRule: "mon_fri",
+        fixedSalaryDay: 30,
+        holidaysText: "",
+        routingDay: 1,
+        ccPayDay: 1,
+        rentDay: 1,
+        eduEmiDay: 7,
+        sipDay: 7,
+        atomDay: 7
+      };
+
+      const ROUTE_LABELS = {
+        hdfc: "Keep in HDFC",
+        slice: "Transfer to Slice",
+        external: "External transfer from HDFC",
+        sbi: "Transfer to SBI"
+      };
+
+      // ---------- Date Helpers (UTC-safe local ISO YYYY-MM-DD) ----------
+      function toIsoDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseIsoDate(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function realTodayIso() {
+        return toIsoDate(new Date());
+      }
+
+      function daysInMonth(year, monthIndex) {
+        return new Date(year, monthIndex + 1, 0).getDate();
+      }
+
+      function clampedDate(year, monthIndex, day) {
+        const maxDay = daysInMonth(year, monthIndex);
+        return new Date(year, monthIndex, Math.max(1, Math.min(day, maxDay)));
+      }
+
+      function addDays(date, n) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+        return d;
+      }
+
+      function diffDays(a, b) {
+        const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+        const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+        return Math.round((utcB - utcA) / 86400000);
+      }
+
+      function ordinal(n) {
+        const mod100 = n % 100;
+        if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+        switch (n % 10) {
+          case 1: return `${n}st`;
+          case 2: return `${n}nd`;
+          case 3: return `${n}rd`;
+          default: return `${n}th`;
+        }
+      }
+
+      function fmtShortDate(d) {
+        return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      }
+
+      function fmtFullDate(d) {
+        return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      }
+
+      function fmtCycleName(year, monthIndex) {
+        return new Date(year, monthIndex, 1).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+      }
+
+      function parseHolidays(text) {
+        const set = new Set();
+        String(text || "").split(/[,\s]+/).forEach((tok) => {
+          const t = tok.trim();
+          if (/^\d{4}-\d{2}-\d{2}$/.test(t)) set.add(t);
+        });
+        return set;
+      }
+
+      function isWorkingDay(date, workingRule, holidaySet) {
+        if (holidaySet.has(toIsoDate(date))) return false;
+        const dow = date.getDay(); // 0=Sun, 6=Sat
+        if (dow === 0) return false;
+        if (workingRule === "mon_fri") {
+          return dow >= 1 && dow <= 5;
+        }
+        // Indian bank rule: Sun + 2nd and 4th Saturday off
+        if (dow === 6) {
+          const nthSat = Math.floor((date.getDate() - 1) / 7) + 1;
+          if (nthSat === 2 || nthSat === 4) return false;
+        }
+        return true;
+      }
+
+      function getSalaryDateForMonth(year, monthIndex, cfg) {
+        if (cfg.salaryRule === "fixed") {
+          return clampedDate(year, monthIndex, Number(cfg.fixedSalaryDay) || 30);
+        }
+        const holidaySet = parseHolidays(cfg.holidaysText);
+        let day = daysInMonth(year, monthIndex);
+        while (day >= 1) {
+          const candidate = new Date(year, monthIndex, day);
+          if (isWorkingDay(candidate, cfg.workingRule, holidaySet)) {
+            return candidate;
+          }
+          day -= 1;
+        }
+        return clampedDate(year, monthIndex, daysInMonth(year, monthIndex));
+      }
+
+      // Cycle anchored to the routing month (year, monthIndex)
+      function buildCycleDates(rawYear, rawMonthIndex, cfg) {
+        const anchor = new Date(rawYear, rawMonthIndex, 1);
+        const year = anchor.getFullYear();
+        const monthIndex = anchor.getMonth();
+        const prevDate = new Date(year, monthIndex - 1, 1);
+        const py = prevDate.getFullYear();
+        const pm = prevDate.getMonth();
+
+        const maxObligationDay = Math.max(
+          cfg.routingDay,
+          cfg.ccPayDay,
+          cfg.rentDay,
+          cfg.eduEmiDay,
+          cfg.sipDay,
+          cfg.atomDay
+        );
+
+        const salaryDate = cfg.salaryRule === "fixed" && cfg.fixedSalaryDay <= maxObligationDay
+          ? clampedDate(year, monthIndex, cfg.fixedSalaryDay)
+          : getSalaryDateForMonth(py, pm, cfg);
+
+        const ccBillingDate = cfg.ccBillingDay <= maxObligationDay
+          ? clampedDate(year, monthIndex, cfg.ccBillingDay)
+          : clampedDate(py, pm, cfg.ccBillingDay);
+
+        return {
+          cycleKey: `${year}-${String(monthIndex + 1).padStart(2, "0")}`,
+          year,
+          monthIndex,
+          ccBillingDate,
+          salaryDate,
+          routingDate: clampedDate(year, monthIndex, cfg.routingDay),
+          ccPayDate: clampedDate(year, monthIndex, cfg.ccPayDay),
+          rentDate: clampedDate(year, monthIndex, cfg.rentDay),
+          eduEmiDate: clampedDate(year, monthIndex, cfg.eduEmiDay),
+          sipDate: clampedDate(year, monthIndex, cfg.sipDay),
+          atomDate: clampedDate(year, monthIndex, cfg.atomDay)
+        };
+      }
+
+      function resolveActiveCycle(today, cfg) {
+        const y = today.getFullYear();
+        const m = today.getMonth();
+        const currentMonthCycle = buildCycleDates(y, m, cfg);
+        const nextMonthCycle = buildCycleDates(y, m + 1, cfg);
+
+        const maxThisMonthAction = Math.max(
+          currentMonthCycle.routingDate.getTime(),
+          currentMonthCycle.ccPayDate.getTime(),
+          currentMonthCycle.rentDate.getTime(),
+          currentMonthCycle.eduEmiDate.getTime(),
+          currentMonthCycle.sipDate.getTime(),
+          currentMonthCycle.atomDate.getTime()
+        );
+
+        // Next cycle begins when next month's prep starts (CC billing or Salary date, whichever comes first after this month's obligations)
+        const prepDates = [nextMonthCycle.salaryDate];
+        if (nextMonthCycle.ccBillingDate.getTime() > maxThisMonthAction) {
+          prepDates.push(nextMonthCycle.ccBillingDate);
+        }
+        const prepStart = prepDates.reduce((a, b) => (a.getTime() < b.getTime() ? a : b));
+
+        if (today.getTime() >= prepStart.getTime()) {
+          return nextMonthCycle;
+        }
+        return currentMonthCycle;
+      }
+
+      // ---------- Financial Math ----------
+      function fmtInr(n) {
+        const rounded = Math.round(Number(n) || 0);
+        const abs = Math.abs(rounded);
+        const formatted = new Intl.NumberFormat("en-IN").format(abs);
+        return rounded < 0 ? `-₹${formatted}` : `₹${formatted}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function computeRouting(state) {
+        const cfg = state.config;
+        const present = Math.max(0, Number(state.hdfcPresent) || 0);
+        const salaryCreditedRaw = Math.max(0, Number(state.salaryCredited) || 0);
+        const isProjected = salaryCreditedRaw === 0;
+        const effectiveSalary = isProjected ? cfg.normalSalary : salaryCreditedRaw;
+
+        const ccBillTotal = cfg.cards.reduce((sum, c) => sum + Math.max(0, Number(c.bill) || 0), 0);
+        const baseAllocSum = cfg.eduEmi + cfg.rent + cfg.sip + cfg.sliceAtom + cfg.daily;
+        const fixedHdfcBase = cfg.eduEmi + cfg.rent + cfg.sip;
+        const fixedAllBase = fixedHdfcBase + cfg.sliceAtom;
+
+        const salaryDiff = effectiveSalary - cfg.normalSalary;
+        let salaryMode = "normal";
+        let insuranceCut = 0;
+        let bonus = 0;
+        let bonusInv1 = 0;
+        let bonusInv2 = 0;
+        let effectiveDaily = cfg.daily;
+        let fixedShortfall = 0;
+
+        if (salaryDiff < 0) {
+          salaryMode = "low";
+          insuranceCut = Math.abs(salaryDiff);
+          if (effectiveSalary >= fixedAllBase) {
+            effectiveDaily = effectiveSalary - fixedAllBase;
+          } else {
+            effectiveDaily = 0;
+            fixedShortfall = fixedAllBase - effectiveSalary;
+          }
+        } else if (salaryDiff > 0) {
+          salaryMode = "high";
+          bonus = salaryDiff;
+          effectiveDaily = Math.max(0, cfg.normalSalary - fixedAllBase);
+          const pct1 = Math.max(0, Math.min(100, Number(cfg.bonusPct1) || 0));
+          bonusInv1 = Math.round((bonus * pct1) / 100);
+          bonusInv2 = bonus - bonusInv1;
+        } else {
+          // Normal salary matches cfg.normalSalary
+          if (baseAllocSum !== cfg.normalSalary) {
+            effectiveDaily = Math.max(0, cfg.normalSalary - fixedAllBase);
+            if (cfg.normalSalary < fixedAllBase) {
+              fixedShortfall = fixedAllBase - cfg.normalSalary;
+            }
+          }
+        }
+
+        // Daily vs CC Bill
+        const dailyRemainingRaw = effectiveDaily - ccBillTotal;
+        const dailyDeficit = dailyRemainingRaw < 0 ? Math.abs(dailyRemainingRaw) : 0;
+        const sliceDaily = Math.max(0, dailyRemainingRaw);
+
+        // Route bonus investments
+        const bonusInHdfc = (cfg.bonusRoute1 === "hdfc" ? bonusInv1 : 0) + (cfg.bonusRoute2 === "hdfc" ? bonusInv2 : 0);
+        const bonusInSlice = (cfg.bonusRoute1 === "slice" ? bonusInv1 : 0) + (cfg.bonusRoute2 === "slice" ? bonusInv2 : 0);
+        const bonusInSbi = (cfg.bonusRoute1 === "sbi" ? bonusInv1 : 0) + (cfg.bonusRoute2 === "sbi" ? bonusInv2 : 0);
+        const bonusExternal = (cfg.bonusRoute1 === "external" ? bonusInv1 : 0) + (cfg.bonusRoute2 === "external" ? bonusInv2 : 0);
+
+        const hdfcCommitments = fixedHdfcBase + bonusInHdfc;
+        const sliceTransfer = sliceDaily + cfg.sliceAtom + bonusInSlice;
+        const sbiTransfer = ccBillTotal + bonusInSbi;
+        const totalOutgoingFromHdfc = sliceTransfer + sbiTransfer + bonusExternal;
+
+        // Pre-salary extra when salary is already inside present balance
+        const preSalaryExtra = !isProjected ? present - effectiveSalary : present;
+
+        return {
+          present,
+          salaryCreditedRaw,
+          isProjected,
+          effectiveSalary,
+          ccBillTotal,
+          baseAllocSum,
+          fixedHdfcBase,
+          fixedAllBase,
+          salaryDiff,
+          salaryMode,
+          insuranceCut,
+          bonus,
+          bonusInv1,
+          bonusInv2,
+          effectiveDaily,
+          fixedShortfall,
+          dailyRemainingRaw,
+          dailyDeficit,
+          sliceDaily,
+          bonusInHdfc,
+          bonusInSlice,
+          bonusInSbi,
+          bonusExternal,
+          hdfcCommitments,
+          sliceTransfer,
+          sbiTransfer,
+          totalOutgoingFromHdfc,
+          preSalaryExtra
+        };
+      }
+
+      // ---------- State Management ----------
+      function loadState() {
+        const fallback = {
+          customTodayIso: null,
+          todayIso: realTodayIso(),
+          hdfcPresent: 51500,
+          salaryCredited: 51000,
+          syncHdfcOnCheck: true,
+          config: structuredClone(DEFAULT_CONFIG),
+          checksByCycle: {},
+          syncedDeductionsByCycle: {}
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          const cfg = { ...structuredClone(DEFAULT_CONFIG), ...(parsed.config || {}) };
+          if (!Array.isArray(cfg.cards) || cfg.cards.length === 0) {
+            cfg.cards = structuredClone(DEFAULT_CONFIG.cards);
+          }
+          const customToday = /^\d{4}-\d{2}-\d{2}$/.test(parsed.customTodayIso || "")
+            ? parsed.customTodayIso
+            : null;
+          return {
+            customTodayIso: customToday,
+            todayIso: customToday || realTodayIso(),
+            hdfcPresent: parsed.hdfcPresent ?? 51500,
+            salaryCredited: parsed.salaryCredited ?? 51000,
+            syncHdfcOnCheck: parsed.syncHdfcOnCheck !== false,
+            config: cfg,
+            checksByCycle: parsed.checksByCycle && typeof parsed.checksByCycle === "object" ? parsed.checksByCycle : {},
+            syncedDeductionsByCycle: parsed.syncedDeductionsByCycle && typeof parsed.syncedDeductionsByCycle === "object" ? parsed.syncedDeductionsByCycle : {}
+          };
+        } catch {
+          return fallback;
+        }
+      }
+
+      let state = loadState();
+      let drawerOpen = false;
+
+      function saveState() {
+        try {
+          const toStore = { ...state };
+          delete toStore.todayIso;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      // ---------- Checklist Items & Date Auto-Sync ----------
+      function buildChecklistItems(cycle, calc, cfg) {
+        const items = [];
+        items.push({
+          id: "xfer_sbi",
+          date: cycle.routingDate,
+          title: "Transfer CC bill to SBI",
+          sub: "HDFC → SBI savings",
+          amount: calc.sbiTransfer,
+          hdfcImpact: "outgoing"
+        });
+        items.push({
+          id: "pay_cc",
+          date: cycle.ccPayDate,
+          title: `Pay ${cfg.cards.length > 1 ? cfg.cards.length + " CC bills" : cfg.cards[0].name} via SBI Unipay`,
+          sub: "SBI → Credit card(s)",
+          amount: calc.ccBillTotal,
+          hdfcImpact: "none"
+        });
+        items.push({
+          id: "xfer_slice",
+          date: cycle.routingDate,
+          title: "Transfer Daily + Atom to Slice",
+          sub: `HDFC → Slice (${fmtInr(calc.sliceDaily)} daily + ${fmtInr(cfg.sliceAtom)} Atom${calc.bonusInSlice > 0 ? " + " + fmtInr(calc.bonusInSlice) + " bonus" : ""})`,
+          amount: calc.sliceTransfer,
+          hdfcImpact: "outgoing"
+        });
+        items.push({
+          id: "pay_rent",
+          date: cycle.rentDate,
+          title: "Pay Rent via Slice UPI (HDFC)",
+          sub: "Slice UPI app using HDFC bank → Owner",
+          amount: cfg.rent,
+          hdfcImpact: "hdfc"
+        });
+        if (calc.bonus > 0 && calc.bonusExternal > 0) {
+          items.push({
+            id: "xfer_bonus_ext",
+            date: cycle.routingDate,
+            title: "Transfer external bonus investment",
+            sub: "HDFC → External investment",
+            amount: calc.bonusExternal,
+            hdfcImpact: "outgoing"
+          });
+        }
+        if (calc.bonus > 0 && calc.bonusInHdfc > 0) {
+          items.push({
+            id: "exec_bonus_hdfc",
+            date: cycle.sipDate,
+            title: "Deploy HDFC bonus investment",
+            sub: "From HDFC balance",
+            amount: calc.bonusInHdfc,
+            hdfcImpact: "hdfc"
+          });
+        }
+        items.push({
+          id: "debit_emi",
+          date: cycle.eduEmiDate,
+          title: "Edu EMI auto-debit",
+          sub: "Auto-debited from HDFC",
+          amount: cfg.eduEmi,
+          hdfcImpact: "hdfc"
+        });
+        items.push({
+          id: "debit_sip",
+          date: cycle.sipDate,
+          title: "SIP auto-debit",
+          sub: "Auto-debited from HDFC",
+          amount: cfg.sip,
+          hdfcImpact: "hdfc"
+        });
+        items.push({
+          id: "debit_atom",
+          date: cycle.atomDate,
+          title: "Slice Atom auto-debit",
+          sub: "Slice savings → Slice Atom piggy bank",
+          amount: cfg.sliceAtom,
+          hdfcImpact: "none"
+        });
+        return items.sort((a, b) => a.date.getTime() - b.date.getTime());
+      }
+
+      function isItemDone(item, cycle, today) {
+        const manualMap = state.checksByCycle[cycle.cycleKey];
+        if (manualMap && typeof manualMap[item.id] === "boolean") {
+          return manualMap[item.id];
+        }
+        // Auto-infer: items strictly before Today are presumed completed
+        return item.date.getTime() < today.getTime();
+      }
+
+      function hasManualCheckOverrides(cycleKey) {
+        const manualMap = state.checksByCycle[cycleKey];
+        return Boolean(manualMap && Object.keys(manualMap).length > 0);
+      }
+
+      // ---------- Render Main View ----------
+      function render() {
+        const cfg = state.config;
+        const today = parseIsoDate(state.todayIso);
+        const cycle = resolveActiveCycle(today, cfg);
+        const calc = computeRouting(state);
+        const checklist = buildChecklistItems(cycle, calc, cfg);
+
+        // Header & Today Date bar
+        document.getElementById("todayInput").value = state.todayIso;
+        document.getElementById("resetTodayBtn").classList.toggle("hidden", state.todayIso === realTodayIso());
+        document.getElementById("normalSalaryTag").textContent = `Normal: ${fmtInr(cfg.normalSalary)}`;
+        document.getElementById("ccBillingTag").textContent = `Billed ${ordinal(cfg.ccBillingDay)}`;
+
+        // Cycle tag & phase detection
+        const dToCcBill = diffDays(today, cycle.ccBillingDate);
+        const dToSalary = diffDays(today, cycle.salaryDate);
+        const dToRouting = diffDays(today, cycle.routingDate);
+        const dToDebit = diffDays(today, cycle.eduEmiDate);
+        const nextCycle = buildCycleDates(cycle.year, cycle.monthIndex + 1, cfg);
+        const dToNextCcBill = diffDays(today, nextCycle.ccBillingDate);
+        const dToNextSalary = diffDays(today, nextCycle.salaryDate);
+
+        const cycleBadge = document.getElementById("cycleBadge");
+        const guidanceBox = document.getElementById("guidanceBox");
+        const gTitle = document.getElementById("guidanceTitle");
+        const gDesc = document.getElementById("guidanceDesc");
+        const gKpis = document.getElementById("guidanceKpis");
+
+        let phaseLabel = "";
+        let stateClass = "";
+
+        if (dToRouting === 0 || diffDays(today, cycle.rentDate) === 0 || diffDays(today, cycle.ccPayDate) === 0) {
+          phaseLabel = "Action Day · " + ordinal(cfg.routingDay);
+          stateClass = "state-action";
+          cycleBadge.className = "cycle-tag action";
+          gTitle.textContent = `Today (${fmtFullDate(today)}): Money Routing, CC Payment & Rent Day`;
+          gDesc.textContent = `Transfer ${fmtInr(calc.sbiTransfer)} to SBI (pay CC via SBI Unipay), transfer ${fmtInr(calc.sliceTransfer)} to Slice, and pay ${fmtInr(cfg.rent)} Rent via Slice UPI from HDFC. Keep ${fmtInr(calc.hdfcCommitments)} in HDFC.`;
+        } else if (
+          diffDays(today, cycle.eduEmiDate) === 0 ||
+          diffDays(today, cycle.sipDate) === 0 ||
+          diffDays(today, cycle.atomDate) === 0
+        ) {
+          const todayDebits = [];
+          if (diffDays(today, cycle.eduEmiDate) === 0) todayDebits.push(`Edu EMI (${fmtInr(cfg.eduEmi)}) from HDFC`);
+          if (diffDays(today, cycle.sipDate) === 0) todayDebits.push(`SIP (${fmtInr(cfg.sip)}) from HDFC`);
+          if (diffDays(today, cycle.atomDate) === 0) todayDebits.push(`Slice Atom (${fmtInr(cfg.sliceAtom)}) from Slice`);
+          phaseLabel = "Auto-Debit Day";
+          stateClass = "state-action";
+          cycleBadge.className = "cycle-tag action";
+          gTitle.textContent = `Today (${fmtFullDate(today)}): Auto-Debit Day`;
+          gDesc.textContent = `Scheduled today: ${todayDebits.join(", ")}. After HDFC debits clear, HDFC should sit near your pre-salary buffer.`;
+        } else if (dToSalary === 0) {
+          phaseLabel = "Salary Day";
+          stateClass = "state-ok";
+          cycleBadge.className = "cycle-tag ok";
+          gTitle.textContent = `Today (${fmtFullDate(today)}): Salary Day (Last Working Day)`;
+          gDesc.textContent = `Salary credits into HDFC today. Enter your HDFC Present Amount and Salary Credited above to verify your buffer and preview ${fmtShortDate(cycle.routingDate)} routing (${dToRouting} day${dToRouting === 1 ? "" : "s"} away).`;
+        } else if (dToCcBill === 0) {
+          phaseLabel = "CC Billing Day";
+          stateClass = "state-action";
+          cycleBadge.className = "cycle-tag action";
+          gTitle.textContent = `Today (${fmtFullDate(today)}): Credit Card Billing Date`;
+          gDesc.textContent = `Enter your new CC statement bill(s) above. Salary arrives on ${fmtFullDate(cycle.salaryDate)} (in ${dToSalary} days) and routing runs ${fmtShortDate(cycle.routingDate)}.`;
+        } else if (dToSalary > 0) {
+          phaseLabel = "Pre-Salary · CC Billed";
+          stateClass = "";
+          cycleBadge.className = "cycle-tag";
+          gTitle.textContent = `Today (${fmtFullDate(today)}): Pre-Salary Prep for ${fmtCycleName(cycle.year, cycle.monthIndex)}`;
+          gDesc.textContent = `${calc.isProjected ? "Salary not entered yet — projecting with Normal Salary. " : ""}Salary arrives on ${fmtFullDate(cycle.salaryDate)} (${dToSalary} day${dToSalary === 1 ? "" : "s"} away). Routing runs ${fmtShortDate(cycle.routingDate)}.`;
+        } else if (dToRouting > 0) {
+          phaseLabel = "Funded · Pre-Routing";
+          stateClass = "state-ok";
+          cycleBadge.className = "cycle-tag ok";
+          gTitle.textContent = `Today (${fmtFullDate(today)}): Salary Credited — Ready for ${fmtShortDate(cycle.routingDate)} Routing`;
+          gDesc.textContent = `Hold funds in HDFC until ${fmtShortDate(cycle.routingDate)} (${dToRouting} day${dToRouting === 1 ? "" : "s"} away), then execute the SBI, Slice, and Rent transfers below.`;
+        } else {
+          const upcomingDebits = [cycle.eduEmiDate, cycle.sipDate, cycle.atomDate, cycle.rentDate]
+            .filter((dt) => diffDays(today, dt) > 0)
+            .sort((a, b) => a.getTime() - b.getTime());
+          if (upcomingDebits.length > 0) {
+            const nextDeb = upcomingDebits[0];
+            const daysToNext = diffDays(today, nextDeb);
+            const pendingHdfcDebits = checklist
+              .filter((i) => i.hdfcImpact === "hdfc" && !isItemDone(i, cycle, today))
+              .reduce((s, i) => s + i.amount, 0);
+            const atomPending = diffDays(today, cycle.atomDate) > 0 ? cfg.sliceAtom : 0;
+            phaseLabel = `Hold Window · Pre-${ordinal(nextDeb.getDate())}`;
+            stateClass = "";
+            cycleBadge.className = "cycle-tag";
+            gTitle.textContent = `Today (${fmtFullDate(today)}): Hold Funds for ${fmtShortDate(nextDeb)} Debits`;
+            gDesc.textContent = `${daysToNext} day${daysToNext === 1 ? "" : "s"} until next scheduled debit. Keep at least ${fmtInr(pendingHdfcDebits)} in HDFC${atomPending > 0 ? ` and ${fmtInr(atomPending)} in Slice Savings for Atom` : ""}.`;
+          } else {
+            phaseLabel = "Daily Spend Window";
+            stateClass = "state-ok";
+            cycleBadge.className = "cycle-tag ok";
+            const daysLeftInCycle = Math.max(1, diffDays(today, nextCycle.routingDate));
+            const dailyPace = Math.floor(calc.sliceDaily / daysLeftInCycle);
+            gTitle.textContent = `Today (${fmtFullDate(today)}): Daily Spend Phase`;
+            gDesc.textContent = `Fixed HDFC and Slice Atom auto-debits for this cycle are past. Next CC billing is ${fmtShortDate(nextCycle.ccBillingDate)} (in ${dToNextCcBill}d) and next salary is ${fmtFullDate(nextCycle.salaryDate)} (in ${dToNextSalary}d). Slice daily allocation averages ${fmtInr(dailyPace)}/day over ${daysLeftInCycle} days left until ${fmtShortDate(nextCycle.routingDate)}.`;
+          }
+        }
+
+        cycleBadge.textContent = `${fmtCycleName(cycle.year, cycle.monthIndex)} · ${phaseLabel}`;
+        guidanceBox.className = `guidance ${stateClass}`;
+
+        // Right-side KPIs inside Guidance
+        const hdfcItems = checklist.filter((i) => i.hdfcImpact === "hdfc" || i.hdfcImpact === "outgoing");
+        const pendingHdfcAll = hdfcItems
+          .filter((i) => !isItemDone(i, cycle, today))
+          .reduce((s, i) => s + i.amount, 0);
+        const completedHdfcOut = hdfcItems
+          .filter((i) => isItemDone(i, cycle, today))
+          .reduce((s, i) => s + i.amount, 0);
+        const reconstructedStartHdfc = !calc.isProjected ? calc.present + completedHdfcOut : calc.present;
+        const preSalaryExtraDisplay = !calc.isProjected ? reconstructedStartHdfc - calc.effectiveSalary : calc.present;
+        const hdfcBufferNow = calc.isProjected
+          ? calc.present
+          : calc.present - pendingHdfcAll;
+
+        gKpis.innerHTML = `
+          <div class="mini-kpi">
+            <span class="k">Needed in HDFC Now</span>
+            <span class="v">${fmtInr(pendingHdfcAll)}</span>
+          </div>
+          <div class="mini-kpi">
+            <span class="k">${calc.isProjected ? "Current HDFC" : "HDFC Buffer"}</span>
+            <span class="v" style="color:${hdfcBufferNow < 0 ? "var(--red)" : "var(--green)"}">${fmtInr(hdfcBufferNow)}</span>
+          </div>
+        `;
+
+        // Milestones strip
+        const debitDates = [cycle.eduEmiDate, cycle.sipDate, cycle.atomDate].sort((a, b) => a - b);
+        const debitLabel = debitDates[0].getTime() === debitDates[2].getTime()
+          ? fmtShortDate(debitDates[0])
+          : `${fmtShortDate(debitDates[0])}–${debitDates[2].getDate()}`;
+        const msData = [
+          { date: cycle.ccBillingDate, dateLabel: fmtShortDate(cycle.ccBillingDate), title: "CC Billing" },
+          { date: cycle.salaryDate, dateLabel: fmtShortDate(cycle.salaryDate), title: "Salary Credit" },
+          { date: cycle.routingDate, dateLabel: fmtShortDate(cycle.routingDate), title: "Route · CC · Rent" },
+          { date: debitDates[0], endDate: debitDates[2], dateLabel: debitLabel, title: "EMI · SIP · Atom" }
+        ];
+        document.getElementById("milestonesStrip").innerHTML = msData.map((m) => {
+          const dStart = diffDays(today, m.date);
+          const dEnd = m.endDate ? diffDays(today, m.endDate) : dStart;
+          let cls = "ms";
+          let rel = "";
+          if (dStart <= 0 && dEnd >= 0) { cls += " today"; rel = "TODAY"; }
+          else if (dEnd < 0) { cls += " past"; rel = `${Math.abs(dEnd)}d ago`; }
+          else { cls += " next"; rel = `in ${dStart}d`; }
+          return `
+            <div class="${cls}">
+              <div class="ms-date"><span>${m.dateLabel}</span><span>${rel}</span></div>
+              <div class="ms-title">${escapeHtml(m.title)}</div>
+            </div>
+          `;
+        }).join("");
+
+        // Field sub-notes
+        const hdfcSub = document.getElementById("hdfcPresentSub");
+        if (calc.isProjected) {
+          hdfcSub.className = "field-sub";
+          hdfcSub.textContent = `Pre-salary balance: ${fmtInr(calc.present)}`;
+        } else if (hdfcBufferNow < 0) {
+          hdfcSub.className = "field-sub bad";
+          hdfcSub.innerHTML = `<span>Short by ${fmtInr(Math.abs(hdfcBufferNow))} for remaining HDFC obligations</span>${
+            calc.present < calc.effectiveSalary && completedHdfcOut === 0
+              ? `<button type="button" class="inline-link-btn" id="combinePreSalaryBtn">Pre-salary bal? +${fmtInr(calc.effectiveSalary)}</button>`
+              : ""
+          }`;
+          const btn = document.getElementById("combinePreSalaryBtn");
+          if (btn) {
+            btn.onclick = () => {
+              state.hdfcPresent = calc.present + calc.effectiveSalary;
+              document.getElementById("hdfcPresentInput").value = state.hdfcPresent;
+              saveState();
+              render();
+            };
+          }
+        } else {
+          hdfcSub.className = "field-sub ok";
+          const extraLabel = completedHdfcOut === 0
+            ? `Pre-salary extra: ${fmtInr(preSalaryExtraDisplay)}`
+            : `Buffer: ${fmtInr(hdfcBufferNow)} · Pre-salary extra: ${fmtInr(preSalaryExtraDisplay)}`;
+          hdfcSub.textContent = extraLabel;
+        }
+
+        const salarySub = document.getElementById("salarySub");
+        if (calc.isProjected) {
+          salarySub.className = "field-sub warn";
+          salarySub.textContent = `0 entered → projecting Normal Salary (${fmtInr(cfg.normalSalary)})`;
+        } else if (calc.salaryMode === "low") {
+          salarySub.className = "field-sub warn";
+          salarySub.textContent = `Insurance cut: −${fmtInr(calc.insuranceCut)} deducted from Daily`;
+        } else if (calc.salaryMode === "high") {
+          salarySub.className = "field-sub ok";
+          salarySub.textContent = `Bonus: +${fmtInr(calc.bonus)} split ${cfg.bonusPct1}% / ${100 - cfg.bonusPct1}%`;
+        } else {
+          salarySub.className = "field-sub ok";
+          salarySub.textContent = `Matches normal salary (${fmtInr(cfg.normalSalary)})`;
+        }
+
+        const ccSub = document.getElementById("ccSub");
+        if (calc.dailyDeficit > 0) {
+          ccSub.className = "field-sub bad";
+          ccSub.textContent = `Exceeds Daily (${fmtInr(calc.effectiveDaily)}) by ${fmtInr(calc.dailyDeficit)}`;
+        } else {
+          ccSub.className = "field-sub";
+          ccSub.textContent = `To SBI: ${fmtInr(calc.ccBillTotal)} · Daily left for Slice: ${fmtInr(calc.sliceDaily)}`;
+        }
+
+        // Routing Heading & Accounts Cards
+        document.getElementById("routingHeading").textContent = `On ${ordinal(cfg.routingDay)} — Account Routing${calc.isProjected ? " (Projected)" : ""}`;
+        document.getElementById("routingDateLabel").textContent = fmtFullDate(cycle.routingDate);
+
+        const hdfcAfterTransfers = calc.isProjected
+          ? calc.present + calc.effectiveSalary - calc.totalOutgoingFromHdfc
+          : reconstructedStartHdfc - calc.totalOutgoingFromHdfc;
+
+        const hdfcCardHtml = `
+          <article class="acct-card">
+            <div class="acct-top">
+              <div>
+                <div class="acct-name"><span class="dot hdfc"></span>HDFC</div>
+                <div class="acct-role">Salary Account &middot; Keep</div>
+              </div>
+              <div class="acct-total">
+                <div class="amt">${fmtInr(calc.hdfcCommitments)}</div>
+                <div class="sub-amt">Post-routing: ${fmtInr(hdfcAfterTransfers)}</div>
+              </div>
+            </div>
+            <div class="line-list">
+              <div class="line-row">
+                <span class="lbl">Edu EMI<small>Auto-debit on ${ordinal(cfg.eduEmiDay)}</small></span>
+                <span class="val">${fmtInr(cfg.eduEmi)}</span>
+              </div>
+              <div class="line-row">
+                <span class="lbl">Rent<small>Pay ${ordinal(cfg.rentDay)} via Slice UPI &rarr; Owner</small></span>
+                <span class="val">${fmtInr(cfg.rent)}</span>
+              </div>
+              <div class="line-row">
+                <span class="lbl">SIP<small>Auto-debit on ${ordinal(cfg.sipDay)}</small></span>
+                <span class="val">${fmtInr(cfg.sip)}</span>
+              </div>
+              ${calc.bonusInHdfc > 0 ? `
+                <div class="line-row ok">
+                  <span class="lbl">Bonus investment<small>Routed via HDFC</small></span>
+                  <span class="val">+${fmtInr(calc.bonusInHdfc)}</span>
+                </div>
+              ` : ""}
+              <div class="line-row divider ${preSalaryExtraDisplay < 0 ? "bad" : ""}">
+                <span class="lbl">Extra buffer before salary</span>
+                <span class="val">${fmtInr(preSalaryExtraDisplay)}</span>
+              </div>
+              ${calc.bonusExternal > 0 ? `
+                <div class="line-row warn">
+                  <span class="lbl">External bonus transfer<small>Leaves HDFC on ${ordinal(cfg.routingDay)}</small></span>
+                  <span class="val">&minus;${fmtInr(calc.bonusExternal)}</span>
+                </div>
+              ` : ""}
+            </div>
+            <div class="acct-foot">
+              Total leaving HDFC on ${ordinal(cfg.routingDay)}: <span class="mono" style="color:var(--text)">${fmtInr(calc.totalOutgoingFromHdfc)}</span>
+            </div>
+          </article>
+        `;
+
+        const sliceCardHtml = `
+          <article class="acct-card">
+            <div class="acct-top">
+              <div>
+                <div class="acct-name"><span class="dot slice"></span>Slice</div>
+                <div class="acct-role">Transfer from HDFC &middot; Savings &amp; Atom</div>
+              </div>
+              <div class="acct-total">
+                <div class="amt">${fmtInr(calc.sliceTransfer)}</div>
+                <div class="sub-amt">Daily + Atom${calc.bonusInSlice > 0 ? " + Bonus" : ""}</div>
+              </div>
+            </div>
+            <div class="line-list">
+              <div class="line-row ${calc.dailyDeficit > 0 ? "bad" : ""}">
+                <span class="lbl">Daily remaining<small>${fmtInr(calc.effectiveDaily)} daily &minus; ${fmtInr(calc.ccBillTotal)} CC bill${calc.insuranceCut > 0 ? ` (cut −${fmtInr(calc.insuranceCut)})` : ""}</small></span>
+                <span class="val">${fmtInr(calc.sliceDaily)}</span>
+              </div>
+              <div class="line-row">
+                <span class="lbl">Slice Atom<small>Auto-debits to piggy bank on ${ordinal(cfg.atomDay)}</small></span>
+                <span class="val">${fmtInr(cfg.sliceAtom)}</span>
+              </div>
+              ${calc.bonusInSlice > 0 ? `
+                <div class="line-row ok">
+                  <span class="lbl">Bonus investment<small>Routed to Slice</small></span>
+                  <span class="val">+${fmtInr(calc.bonusInSlice)}</span>
+                </div>
+              ` : ""}
+            </div>
+            <div class="acct-foot">
+              Also use Slice UPI app (linked to HDFC) to pay ${fmtInr(cfg.rent)} Rent on ${ordinal(cfg.rentDay)}.
+            </div>
+          </article>
+        `;
+
+        const cardRowsHtml = cfg.cards.map((c) => `
+          <div class="line-row">
+            <span class="lbl">${escapeHtml(c.name)}<small>Pay on ${ordinal(cfg.ccPayDay)} via SBI Unipay</small></span>
+            <span class="val">${fmtInr(c.bill)}</span>
+          </div>
+        `).join("");
+
+        const sbiCardHtml = `
+          <article class="acct-card">
+            <div class="acct-top">
+              <div>
+                <div class="acct-name"><span class="dot sbi"></span>SBI</div>
+                <div class="acct-role">Transfer from HDFC &middot; SBI Unipay</div>
+              </div>
+              <div class="acct-total">
+                <div class="amt">${fmtInr(calc.sbiTransfer)}</div>
+                <div class="sub-amt">${cfg.cards.length} card${cfg.cards.length > 1 ? "s" : ""}</div>
+              </div>
+            </div>
+            <div class="line-list">
+              ${cardRowsHtml}
+              ${calc.bonusInSbi > 0 ? `
+                <div class="line-row ok">
+                  <span class="lbl">Bonus investment<small>Routed to SBI</small></span>
+                  <span class="val">+${fmtInr(calc.bonusInSbi)}</span>
+                </div>
+              ` : ""}
+            </div>
+            <div class="acct-foot">
+              Keep SBI strictly for clearing CC bills via SBI Unipay.
+            </div>
+          </article>
+        `;
+
+        document.getElementById("accountsGrid").innerHTML = hdfcCardHtml + sliceCardHtml + sbiCardHtml;
+
+        // Variance Callouts
+        const callouts = [];
+        if (calc.fixedShortfall > 0) {
+          callouts.push(`
+            <div class="callout red">
+              <div class="callout-head">
+                <span>Fixed Commitments Shortfall</span>
+                <span class="mono">−${fmtInr(calc.fixedShortfall)}</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-2);">
+                Salary (${fmtInr(calc.effectiveSalary)}) is below fixed obligations (${fmtInr(calc.fixedAllBase)}). Daily budget is ₹0 and ${fmtInr(calc.fixedShortfall)} must come from buffer/savings.
+              </div>
+            </div>
+          `);
+        } else if (calc.salaryMode === "low") {
+          callouts.push(`
+            <div class="callout amber">
+              <div class="callout-head">
+                <span>Low Salary Adjustment (Insurance Deduction)</span>
+                <span class="mono">−${fmtInr(calc.insuranceCut)} from Daily</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-2);">
+                Base Daily ${fmtInr(cfg.daily)} &minus; ${fmtInr(calc.insuranceCut)} shortfall = <strong>${fmtInr(calc.effectiveDaily)}</strong> effective Daily. Edu EMI, Rent, SIP, and Slice Atom remain unchanged.
+              </div>
+            </div>
+          `);
+        }
+
+        if (calc.dailyDeficit > 0) {
+          callouts.push(`
+            <div class="callout red">
+              <div class="callout-head">
+                <span>CC Bill Exceeds Effective Daily Budget</span>
+                <span class="mono">Shortfall: ${fmtInr(calc.dailyDeficit)}</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-2);">
+                CC bill (${fmtInr(calc.ccBillTotal)}) exceeds effective Daily (${fmtInr(calc.effectiveDaily)}). Slice Daily gets ₹0; cover the ${fmtInr(calc.dailyDeficit)} gap from Slice Atom (${fmtInr(cfg.sliceAtom)}), HDFC buffer, or savings.
+              </div>
+            </div>
+          `);
+        }
+
+        if (calc.bonus > 0) {
+          const pct1 = cfg.bonusPct1;
+          const pct2 = 100 - pct1;
+          callouts.push(`
+            <div class="callout green">
+              <div class="callout-head">
+                <span>Bonus Split into 2 Investments</span>
+                <span class="mono">+${fmtInr(calc.bonus)} Bonus</span>
+              </div>
+              <div class="bonus-grid">
+                <div class="bonus-item">
+                  <div>
+                    <div class="b-name">${escapeHtml(cfg.bonusName1)}</div>
+                    <div class="b-route">${ROUTE_LABELS[cfg.bonusRoute1] || cfg.bonusRoute1}</div>
+                  </div>
+                  <div class="b-val">
+                    <div class="b-amt">${fmtInr(calc.bonusInv1)}</div>
+                    <div class="b-pct">${pct1}%</div>
+                  </div>
+                </div>
+                <div class="bonus-item">
+                  <div>
+                    <div class="b-name">${escapeHtml(cfg.bonusName2)}</div>
+                    <div class="b-route">${ROUTE_LABELS[cfg.bonusRoute2] || cfg.bonusRoute2}</div>
+                  </div>
+                  <div class="b-val">
+                    <div class="b-amt">${fmtInr(calc.bonusInv2)}</div>
+                    <div class="b-pct">${pct2}%</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `);
+        }
+        document.getElementById("varianceCallouts").innerHTML = callouts.join("");
+
+        // Checklist
+        document.getElementById("checklistTitle").textContent = `${fmtCycleName(cycle.year, cycle.monthIndex)} Execution Checklist`;
+        document.getElementById("syncHdfcToggle").checked = Boolean(state.syncHdfcOnCheck);
+        document.getElementById("resetChecksBtn").classList.toggle("hidden", !hasManualCheckOverrides(cycle.cycleKey));
+
+        document.getElementById("checklistContainer").innerHTML = checklist.map((item) => {
+          const done = isItemDone(item, cycle, today);
+          const dueToday = diffDays(today, item.date) === 0;
+          return `
+            <label class="check-item ${done ? "done" : ""} ${dueToday && !done ? "due-today" : ""}">
+              <input type="checkbox" data-check-id="${item.id}" ${done ? "checked" : ""} />
+              <span class="c-date">${fmtShortDate(item.date)}</span>
+              <span class="c-title">${escapeHtml(item.title)}<span class="c-sub">${escapeHtml(item.sub)}</span></span>
+              <span class="c-amt">${fmtInr(item.amount)}</span>
+            </label>
+          `;
+        }).join("");
+
+        document.querySelectorAll("[data-check-id]").forEach((cb) => {
+          cb.addEventListener("change", (e) => {
+            const id = e.target.getAttribute("data-check-id");
+            const item = checklist.find((x) => x.id === id);
+            const checked = e.target.checked;
+            if (!state.checksByCycle[cycle.cycleKey]) {
+              state.checksByCycle[cycle.cycleKey] = {};
+            }
+            state.checksByCycle[cycle.cycleKey][id] = checked;
+
+            if (item && (item.hdfcImpact === "outgoing" || item.hdfcImpact === "hdfc")) {
+              if (!state.syncedDeductionsByCycle[cycle.cycleKey]) {
+                state.syncedDeductionsByCycle[cycle.cycleKey] = {};
+              }
+              const dedMap = state.syncedDeductionsByCycle[cycle.cycleKey];
+              if (checked && state.syncHdfcOnCheck && !calc.isProjected) {
+                const deduct = Math.min(state.hdfcPresent, Math.max(0, item.amount));
+                state.hdfcPresent = Math.max(0, state.hdfcPresent - deduct);
+                dedMap[id] = deduct;
+                document.getElementById("hdfcPresentInput").value = state.hdfcPresent;
+              } else if (!checked && dedMap[id]) {
+                if (state.syncHdfcOnCheck && !calc.isProjected) {
+                  state.hdfcPresent += dedMap[id];
+                  document.getElementById("hdfcPresentInput").value = state.hdfcPresent;
+                }
+                delete dedMap[id];
+              }
+            }
+
+            saveState();
+            render();
+          });
+        });
+
+        // HDFC Live Reconciliation Waterfall
+        const pendingOutgoing = checklist
+          .filter((i) => i.hdfcImpact === "outgoing" && !isItemDone(i, cycle, today))
+          .reduce((s, i) => s + i.amount, 0);
+        const pendingHdfcDebits = checklist
+          .filter((i) => i.hdfcImpact === "hdfc" && !isItemDone(i, cycle, today))
+          .reduce((s, i) => s + i.amount, 0);
+
+        const baseBalanceForCheck = calc.isProjected ? calc.present + calc.effectiveSalary : calc.present;
+        const remainingBuffer = baseBalanceForCheck - pendingOutgoing - pendingHdfcDebits;
+
+        const rBadge = document.getElementById("reconcileBadge");
+        if (calc.isProjected) {
+          rBadge.textContent = "PROJECTED";
+          rBadge.style.color = "var(--amber)";
+        } else if (remainingBuffer < 0) {
+          rBadge.textContent = "SHORTFALL";
+          rBadge.style.color = "var(--red)";
+        } else {
+          rBadge.textContent = "COVERED";
+          rBadge.style.color = "var(--green)";
+        }
+
+        document.getElementById("reconcileBox").innerHTML = `
+          <div class="wf-row">
+            <span class="k">${calc.isProjected ? "HDFC Present + Projected Salary" : "HDFC Present Amount"}</span>
+            <span class="v">${fmtInr(baseBalanceForCheck)}</span>
+          </div>
+          <div class="wf-row">
+            <span class="k">&minus; Pending transfers out (SBI / Slice${calc.bonusExternal > 0 ? " / Ext" : ""})</span>
+            <span class="v">&minus;${fmtInr(pendingOutgoing)}</span>
+          </div>
+          <div class="wf-row">
+            <span class="k">&minus; Pending HDFC items (Rent / EMI / SIP${calc.bonusInHdfc > 0 ? " / Bonus" : ""})</span>
+            <span class="v">&minus;${fmtInr(pendingHdfcDebits)}</span>
+          </div>
+          <div class="wf-total">
+            <span>Unallocated HDFC Buffer</span>
+            <span class="v" style="color:${remainingBuffer < 0 ? "var(--red)" : "var(--green)"}">${fmtInr(remainingBuffer)}</span>
+          </div>
+          <div class="wf-note">
+            ${remainingBuffer < 0
+              ? `HDFC is short by ${fmtInr(Math.abs(remainingBuffer))} to cover all unchecked transfers and upcoming auto-debits.`
+              : `All pending HDFC items are covered with ${fmtInr(remainingBuffer)} remaining as buffer (~₹500 expected).`}
+          </div>
+        `;
+      }
+
+      // ---------- Primary CC Inputs Renderer (1 card vs multi-card) ----------
+      function renderCcPrimaryInputs() {
+        const cards = state.config.cards;
+        const container = document.getElementById("ccInputsContainer");
+        const label = document.getElementById("ccFieldLabel");
+
+        if (cards.length === 1) {
+          label.textContent = `CC Bill Due (${cards[0].name})`;
+          label.setAttribute("for", "ccSingleInput");
+          container.innerHTML = `
+            <div class="money-wrap">
+              <span class="rs">&#8377;</span>
+              <input type="number" id="ccSingleInput" inputmode="decimal" min="0" step="1" placeholder="0" value="${cards[0].bill || ""}" />
+            </div>
+          `;
+          const inp = document.getElementById("ccSingleInput");
+          inp.addEventListener("input", (e) => {
+            state.config.cards[0].bill = Math.max(0, Number(e.target.value) || 0);
+            saveState();
+            render();
+          });
+        } else {
+          label.textContent = `CC Bills (${cards.length} cards)`;
+          label.removeAttribute("for");
+          container.innerHTML = `
+            <div class="multi-cc-list">
+              ${cards.map((c, idx) => `
+                <div class="multi-cc-row">
+                  <span class="cc-name" title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</span>
+                  <div class="money-wrap">
+                    <span class="rs">&#8377;</span>
+                    <input type="number" data-cc-idx="${idx}" inputmode="decimal" min="0" step="1" placeholder="0" value="${c.bill || ""}" />
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+          container.querySelectorAll("[data-cc-idx]").forEach((inp) => {
+            inp.addEventListener("input", (e) => {
+              const idx = Number(e.target.getAttribute("data-cc-idx"));
+              state.config.cards[idx].bill = Math.max(0, Number(e.target.value) || 0);
+              saveState();
+              render();
+            });
+          });
+        }
+      }
+
+      // ---------- Drawer ("Edit Other Variables") ----------
+      function renderBucketSumBar() {
+        const cfg = state.config;
+        const sum = cfg.eduEmi + cfg.rent + cfg.sip + cfg.sliceAtom + cfg.daily;
+        const diff = sum - cfg.normalSalary;
+        const bar = document.getElementById("bucketSumBar");
+        if (diff === 0) {
+          bar.innerHTML = `<span style="color:var(--green)">Allocations sum: <strong class="mono">${fmtInr(sum)}</strong> (matches Normal Salary)</span>`;
+        } else {
+          bar.innerHTML = `
+            <span style="color:var(--amber)">Allocations sum <strong class="mono">${fmtInr(sum)}</strong> vs Normal Salary <strong class="mono">${fmtInr(cfg.normalSalary)}</strong> (${diff > 0 ? "+" : ""}${fmtInr(diff)})</span>
+            <span style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-ghost btn-sm" id="syncNormBtn">Set Normal = ${fmtInr(sum)}</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="syncDailyBtn">Adjust Daily</button>
+            </span>
+          `;
+          document.getElementById("syncNormBtn").onclick = () => {
+            state.config.normalSalary = sum;
+            document.getElementById("cfgNormalSalary").value = sum;
+            saveState();
+            renderBucketSumBar();
+            render();
+          };
+          document.getElementById("syncDailyBtn").onclick = () => {
+            const fixed = cfg.eduEmi + cfg.rent + cfg.sip + cfg.sliceAtom;
+            state.config.daily = Math.max(0, cfg.normalSalary - fixed);
+            document.getElementById("cfgDaily").value = state.config.daily;
+            saveState();
+            renderBucketSumBar();
+            render();
+          };
+        }
+      }
+
+      function renderCardsConfigList() {
+        const list = document.getElementById("ccConfigList");
+        list.innerHTML = state.config.cards.map((c, idx) => `
+          <div class="cc-cfg-row">
+            <input type="text" class="var-input" data-card-name="${idx}" value="${escapeHtml(c.name)}" placeholder="Card name" />
+            ${state.config.cards.length > 1
+              ? `<button type="button" class="btn btn-danger btn-sm" data-card-del="${idx}">Remove</button>`
+              : `<span style="font-size:11px;color:var(--text-3);padding:0 6px;">Primary</span>`}
+          </div>
+        `).join("");
+
+        list.querySelectorAll("[data-card-name]").forEach((inp) => {
+          inp.addEventListener("input", (e) => {
+            const idx = Number(e.target.getAttribute("data-card-name"));
+            state.config.cards[idx].name = e.target.value.trim() || `Card ${idx + 1}`;
+            saveState();
+            renderCcPrimaryInputs();
+            render();
+          });
+        });
+
+        list.querySelectorAll("[data-card-del]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const idx = Number(e.target.getAttribute("data-card-del"));
+            state.config.cards.splice(idx, 1);
+            saveState();
+            renderCardsConfigList();
+            renderCcPrimaryInputs();
+            render();
+          });
+        });
+      }
+
+      function populateDrawer() {
+        const cfg = state.config;
+        document.getElementById("cfgNormalSalary").value = cfg.normalSalary;
+        document.getElementById("cfgEduEmi").value = cfg.eduEmi;
+        document.getElementById("cfgRent").value = cfg.rent;
+        document.getElementById("cfgSip").value = cfg.sip;
+        document.getElementById("cfgSliceAtom").value = cfg.sliceAtom;
+        document.getElementById("cfgDaily").value = cfg.daily;
+
+        document.getElementById("cfgBonusRange").value = cfg.bonusPct1;
+        document.getElementById("cfgBonusPct1").value = cfg.bonusPct1;
+        document.getElementById("bonusSplitReadout").textContent = `${cfg.bonusPct1}% / ${100 - cfg.bonusPct1}%`;
+        document.getElementById("cfgBonusName1").value = cfg.bonusName1;
+        document.getElementById("cfgBonusRoute1").value = cfg.bonusRoute1;
+        document.getElementById("cfgBonusName2").value = cfg.bonusName2;
+        document.getElementById("cfgBonusRoute2").value = cfg.bonusRoute2;
+
+        document.getElementById("cfgSalaryRule").value = cfg.salaryRule;
+        document.getElementById("cfgWorkingRule").value = cfg.workingRule;
+        document.getElementById("cfgFixedSalaryDay").value = cfg.fixedSalaryDay;
+        document.getElementById("cfgHolidays").value = cfg.holidaysText;
+        document.getElementById("cfgCcBillingDay").value = cfg.ccBillingDay;
+        document.getElementById("cfgRoutingDay").value = cfg.routingDay;
+        document.getElementById("cfgCcPayDay").value = cfg.ccPayDay;
+        document.getElementById("cfgRentDay").value = cfg.rentDay;
+        document.getElementById("cfgEduEmiDay").value = cfg.eduEmiDay;
+        document.getElementById("cfgSipDay").value = cfg.sipDay;
+        document.getElementById("cfgAtomDay").value = cfg.atomDay;
+
+        syncSalaryRuleVisibility();
+        renderBucketSumBar();
+        renderCardsConfigList();
+      }
+
+      function syncSalaryRuleVisibility() {
+        const isLastWorking = state.config.salaryRule === "last_working";
+        document.getElementById("workingDayRuleWrap").classList.toggle("hidden", !isLastWorking);
+        document.getElementById("holidaysWrap").classList.toggle("hidden", !isLastWorking);
+        document.getElementById("fixedSalaryDayWrap").classList.toggle("hidden", isLastWorking);
+      }
+
+      function setDrawer(open) {
+        drawerOpen = open;
+        document.getElementById("drawerBackdrop").classList.toggle("open", open);
+        document.getElementById("varsDrawer").classList.toggle("open", open);
+        if (open) populateDrawer();
+      }
+
+      // ---------- Wire Events ----------
+      function bindEvents() {
+        // Primary inputs
+        const hdfcIn = document.getElementById("hdfcPresentInput");
+        hdfcIn.value = state.hdfcPresent;
+        hdfcIn.addEventListener("input", (e) => {
+          state.hdfcPresent = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          render();
+        });
+
+        const salIn = document.getElementById("salaryCreditedInput");
+        salIn.value = state.salaryCredited;
+        salIn.addEventListener("input", (e) => {
+          state.salaryCredited = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          render();
+        });
+
+        // Today date bar
+        const setCustomDate = (iso) => {
+          state.todayIso = iso;
+          state.customTodayIso = iso === realTodayIso() ? null : iso;
+          saveState();
+          render();
+        };
+        const todayIn = document.getElementById("todayInput");
+        todayIn.addEventListener("change", (e) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) {
+            setCustomDate(e.target.value);
+          }
+        });
+        document.getElementById("prevDayBtn").addEventListener("click", () => {
+          setCustomDate(toIsoDate(addDays(parseIsoDate(state.todayIso), -1)));
+        });
+        document.getElementById("nextDayBtn").addEventListener("click", () => {
+          setCustomDate(toIsoDate(addDays(parseIsoDate(state.todayIso), 1)));
+        });
+        document.getElementById("resetTodayBtn").addEventListener("click", () => {
+          setCustomDate(realTodayIso());
+        });
+
+        // Sync HDFC balance toggle & Reset checklist overrides
+        document.getElementById("syncHdfcToggle").addEventListener("change", (e) => {
+          state.syncHdfcOnCheck = e.target.checked;
+          saveState();
+          render();
+        });
+
+        document.getElementById("resetChecksBtn").addEventListener("click", () => {
+          const today = parseIsoDate(state.todayIso);
+          const cycle = resolveActiveCycle(today, state.config);
+          const calc = computeRouting(state);
+          const checklist = buildChecklistItems(cycle, calc, state.config);
+          const dedMap = state.syncedDeductionsByCycle[cycle.cycleKey] || {};
+          if (state.syncHdfcOnCheck && !calc.isProjected) {
+            Object.keys(dedMap).forEach((id) => {
+              const item = checklist.find((x) => x.id === id);
+              const autoDone = item ? item.date.getTime() < today.getTime() : false;
+              if (!autoDone && dedMap[id]) {
+                state.hdfcPresent += dedMap[id];
+              }
+            });
+            document.getElementById("hdfcPresentInput").value = state.hdfcPresent;
+          }
+          delete state.checksByCycle[cycle.cycleKey];
+          delete state.syncedDeductionsByCycle[cycle.cycleKey];
+          saveState();
+          render();
+        });
+
+        // Copy split
+        document.getElementById("copySplitBtn").addEventListener("click", async () => {
+          const calc = computeRouting(state);
+          const cfg = state.config;
+          const cycle = resolveActiveCycle(parseIsoDate(state.todayIso), cfg);
+          const lines = [
+            `${fmtCycleName(cycle.year, cycle.monthIndex)} (${ordinal(cfg.routingDay)} Routing)`,
+            `Salary: ${fmtInr(calc.effectiveSalary)}${calc.isProjected ? " (Projected)" : ""} | CC Bill: ${fmtInr(calc.ccBillTotal)}`,
+            `HDFC (Keep): ${fmtInr(calc.hdfcCommitments)} [Edu EMI ${fmtInr(cfg.eduEmi)} + Rent ${fmtInr(cfg.rent)} + SIP ${fmtInr(cfg.sip)}${calc.bonusInHdfc > 0 ? " + Bonus " + fmtInr(calc.bonusInHdfc) : ""}]`,
+            `Slice (Transfer): ${fmtInr(calc.sliceTransfer)} [Daily ${fmtInr(calc.sliceDaily)} + Atom ${fmtInr(cfg.sliceAtom)}${calc.bonusInSlice > 0 ? " + Bonus " + fmtInr(calc.bonusInSlice) : ""}]`,
+            `SBI (Transfer): ${fmtInr(calc.sbiTransfer)}`
+          ];
+          if (calc.bonus > 0) {
+            lines.push(`Bonus (${fmtInr(calc.bonus)}): ${cfg.bonusName1} ${fmtInr(calc.bonusInv1)} (${cfg.bonusPct1}%) + ${cfg.bonusName2} ${fmtInr(calc.bonusInv2)} (${100 - cfg.bonusPct1}%)`);
+          }
+          try {
+            await navigator.clipboard.writeText(lines.join("\n"));
+            const btn = document.getElementById("copySplitBtn");
+            btn.textContent = "Copied";
+            setTimeout(() => { btn.textContent = "Copy split"; }, 1400);
+          } catch {
+            // Clipboard blocked in some local environments
+          }
+        });
+
+        // Drawer controls
+        document.getElementById("openVarsBtn").addEventListener("click", () => setDrawer(true));
+        document.getElementById("closeVarsBtn").addEventListener("click", () => setDrawer(false));
+        document.getElementById("doneVarsBtn").addEventListener("click", () => setDrawer(false));
+        document.getElementById("drawerBackdrop").addEventListener("click", () => setDrawer(false));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && drawerOpen) setDrawer(false);
+        });
+
+        // Numeric config inputs
+        const numBindings = [
+          ["cfgNormalSalary", "normalSalary", 0, 1e9],
+          ["cfgEduEmi", "eduEmi", 0, 1e9],
+          ["cfgRent", "rent", 0, 1e9],
+          ["cfgSip", "sip", 0, 1e9],
+          ["cfgSliceAtom", "sliceAtom", 0, 1e9],
+          ["cfgDaily", "daily", 0, 1e9],
+          ["cfgFixedSalaryDay", "fixedSalaryDay", 1, 31],
+          ["cfgCcBillingDay", "ccBillingDay", 1, 31],
+          ["cfgRoutingDay", "routingDay", 1, 31],
+          ["cfgCcPayDay", "ccPayDay", 1, 31],
+          ["cfgRentDay", "rentDay", 1, 31],
+          ["cfgEduEmiDay", "eduEmiDay", 1, 31],
+          ["cfgSipDay", "sipDay", 1, 31],
+          ["cfgAtomDay", "atomDay", 1, 31]
+        ];
+        numBindings.forEach(([elId, key, minV, maxV]) => {
+          document.getElementById(elId).addEventListener("input", (e) => {
+            if (minV >= 1 && e.target.value === "") return;
+            const val = Math.max(minV, Math.min(maxV, Number(e.target.value) || 0));
+            state.config[key] = val;
+            saveState();
+            renderBucketSumBar();
+            render();
+          });
+        });
+
+        // Bonus split sync
+        const updateBonusPct = (raw) => {
+          const pct = Math.max(0, Math.min(100, Math.round(Number(raw) || 0)));
+          state.config.bonusPct1 = pct;
+          document.getElementById("cfgBonusRange").value = pct;
+          document.getElementById("cfgBonusPct1").value = pct;
+          document.getElementById("bonusSplitReadout").textContent = `${pct}% / ${100 - pct}%`;
+          saveState();
+          render();
+        };
+        document.getElementById("cfgBonusRange").addEventListener("input", (e) => updateBonusPct(e.target.value));
+        document.getElementById("cfgBonusPct1").addEventListener("input", (e) => updateBonusPct(e.target.value));
+
+        ["cfgBonusName1", "cfgBonusName2"].forEach((id, i) => {
+          document.getElementById(id).addEventListener("input", (e) => {
+            state.config[i === 0 ? "bonusName1" : "bonusName2"] = e.target.value || `Investment ${i + 1}`;
+            saveState();
+            render();
+          });
+        });
+        ["cfgBonusRoute1", "cfgBonusRoute2"].forEach((id, i) => {
+          document.getElementById(id).addEventListener("change", (e) => {
+            state.config[i === 0 ? "bonusRoute1" : "bonusRoute2"] = e.target.value;
+            saveState();
+            render();
+          });
+        });
+
+        // Working day & holidays
+        document.getElementById("cfgSalaryRule").addEventListener("change", (e) => {
+          state.config.salaryRule = e.target.value;
+          syncSalaryRuleVisibility();
+          saveState();
+          render();
+        });
+        document.getElementById("cfgWorkingRule").addEventListener("change", (e) => {
+          state.config.workingRule = e.target.value;
+          saveState();
+          render();
+        });
+        document.getElementById("cfgHolidays").addEventListener("input", (e) => {
+          state.config.holidaysText = e.target.value;
+          saveState();
+          render();
+        });
+
+        // Add card
+        document.getElementById("addCardBtn").addEventListener("click", () => {
+          const n = state.config.cards.length + 1;
+          state.config.cards.push({ id: `cc_${Date.now()}`, name: `Credit Card ${n}`, bill: 0 });
+          saveState();
+          renderCardsConfigList();
+          renderCcPrimaryInputs();
+          render();
+        });
+
+        // Export / Import / Reset
+        document.getElementById("exportCfgBtn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "monthly-salary-router-config.json";
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById("importCfgBtn").addEventListener("click", () => {
+          document.getElementById("importFileInput").click();
+        });
+
+        document.getElementById("importFileInput").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (parsed && parsed.config) {
+                const customToday = /^\d{4}-\d{2}-\d{2}$/.test(parsed.customTodayIso || "")
+                  ? parsed.customTodayIso
+                  : null;
+                state = {
+                  customTodayIso: customToday,
+                  todayIso: customToday || realTodayIso(),
+                  hdfcPresent: parsed.hdfcPresent ?? 51500,
+                  salaryCredited: parsed.salaryCredited ?? 51000,
+                  syncHdfcOnCheck: parsed.syncHdfcOnCheck !== false,
+                  config: { ...structuredClone(DEFAULT_CONFIG), ...parsed.config },
+                  checksByCycle: parsed.checksByCycle || {},
+                  syncedDeductionsByCycle: parsed.syncedDeductionsByCycle || {}
+                };
+                saveState();
+                document.getElementById("hdfcPresentInput").value = state.hdfcPresent;
+                document.getElementById("salaryCreditedInput").value = state.salaryCredited;
+                renderCcPrimaryInputs();
+                populateDrawer();
+                render();
+              }
+            } catch {
+              alert("Invalid JSON configuration file.");
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        });
+
+        document.getElementById("resetAllBtn").addEventListener("click", () => {
+          state = {
+            customTodayIso: null,
+            todayIso: realTodayIso(),
+            hdfcPresent: 51500,
+            salaryCredited: 51000,
+            syncHdfcOnCheck: true,
+            config: structuredClone(DEFAULT_CONFIG),
+            checksByCycle: {},
+            syncedDeductionsByCycle: {}
+          };
+          saveState();
+          document.getElementById("hdfcPresentInput").value = state.hdfcPresent;
+          document.getElementById("salaryCreditedInput").value = state.salaryCredited;
+          renderCcPrimaryInputs();
+          populateDrawer();
+          render();
+        });
+      }
+
+      renderCcPrimaryInputs();
+      bindEvents();
+      render();
+    })();
+  </script>
+</body>
+</html>
